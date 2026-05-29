@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking - Shipping Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">ShipPro</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="clients.html">Clients</a></li>
+            <li><a href="shipments.html">Shipments</a></li>
+            <li><a href="cargo.html">Cargo</a></li>
+            <li><a href="invoices.html">Invoices</a></li>
+            <li><a href="payments.html">Payments</a></li>
+            <li><a href="carriers.html">Carriers</a></li>
+            <li><a href="tracking.html" class="active">Tracking</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <h1>Shipment Tracking</h1>
+        </header>
+
+        <section class="form-container">
+            <h3>Track a Shipment</h3>
+            <form id="track-form" class="mt-2 d-flex gap-2 align-center">
+                <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                    <input type="number" id="TrackingID" name="TrackingID" class="form-control" placeholder="Enter Shipment ID" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Track</button>
+            </form>
+        </section>
+
+        <section id="tracking-results" class="mt-2" style="display: none;">
+            <h3>Tracking History for Shipment #<span id="display-shipment-id"></span></h3>
+            <div class="timeline mt-2" id="tracking-timeline">
+                <!-- Timeline populated by JS -->
+            </div>
+        </section>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('track-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const shipmentId = document.getElementById('TrackingID').value;
+            const data = await fetchData(`/tracking/${shipmentId}`);
+            
+            const resultsSection = document.getElementById('tracking-results');
+            const timeline = document.getElementById('tracking-timeline');
+            
+            document.getElementById('display-shipment-id').textContent = shipmentId;
+            resultsSection.style.display = 'block';
+            timeline.innerHTML = '';
+            
+            if (!data || data.length === 0) {
+                timeline.innerHTML = '<p>No tracking history found for this shipment.</p>';
+                return;
+            }
+            
+            data.forEach(item => {
+                const date = new Date(item.UpdatedAt);
+                const timelineItem = document.createElement('div');
+                timelineItem.className = 'timeline-item';
+                timelineItem.innerHTML = `
+                    <div class="timeline-content">
+                        <div class="timeline-date">${date.toLocaleString()}</div>
+                        <h3>${item.Status}</h3>
+                        <p>${item.Notes || ''}</p>
+                    </div>
+                `;
+                timeline.appendChild(timelineItem);
+            });
+        });
+    </script>
+</body>
+</html>

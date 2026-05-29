@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carriers - Shipping Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">ShipPro</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="clients.html">Clients</a></li>
+            <li><a href="shipments.html">Shipments</a></li>
+            <li><a href="cargo.html">Cargo</a></li>
+            <li><a href="invoices.html">Invoices</a></li>
+            <li><a href="payments.html">Payments</a></li>
+            <li><a href="carriers.html" class="active">Carriers</a></li>
+            <li><a href="tracking.html">Tracking</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <h1>Manage Carriers</h1>
+        </header>
+
+        <section class="form-container">
+            <h3>Add New Carrier</h3>
+            <form id="add-carrier-form" class="mt-2">
+                <div class="d-flex gap-2">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="CarrierName">Carrier Name</label>
+                        <input type="text" id="CarrierName" name="CarrierName" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="VesselName">Vessel Name</label>
+                        <input type="text" id="VesselName" name="VesselName" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="ContactEmail">Contact Email</label>
+                    <input type="email" id="ContactEmail" name="ContactEmail" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary">Add Carrier</button>
+            </form>
+        </section>
+
+        <section class="table-container">
+            <h3>Carrier List</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Carrier Name</th>
+                        <th>Vessel Name</th>
+                        <th>Contact Email</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="carriers-table-body">
+                    <!-- Data populated by JS -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Carrier</h3>
+                <button class="close-btn" onclick="closeModal('editModal')">&times;</button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id" name="id">
+                <div class="form-group">
+                    <label>Carrier Name</label>
+                    <input type="text" id="edit-CarrierName" name="CarrierName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Vessel Name</label>
+                    <input type="text" id="edit-VesselName" name="VesselName" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Contact Email</label>
+                    <input type="email" id="edit-ContactEmail" name="ContactEmail" class="form-control">
+                </div>
+                <div class="mt-2">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-primary" style="background:var(--text-light)" onclick="closeModal('editModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        async function loadCarriers() {
+            const data = await fetchData('/carriers');
+            const tbody = document.getElementById('carriers-table-body');
+            if (!data || !tbody) return;
+            
+            tbody.innerHTML = '';
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.CarrierID}</td>
+                    <td>${item.CarrierName}</td>
+                    <td>${item.VesselName || '-'}</td>
+                    <td>${item.ContactEmail || '-'}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-sm btn-edit" onclick='openEditCarrier(${JSON.stringify(item).replace(/'/g, "&#39;")})'>Edit</button>
+                        <button class="btn btn-sm btn-delete" onclick="deleteData('/carriers/${item.CarrierID}', loadCarriers)">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openEditCarrier(item) {
+            document.getElementById('edit-id').value = item.CarrierID;
+            document.getElementById('edit-CarrierName').value = item.CarrierName;
+            document.getElementById('edit-VesselName').value = item.VesselName || '';
+            document.getElementById('edit-ContactEmail').value = item.ContactEmail || '';
+            openModal('editModal');
+        }
+
+        document.getElementById('edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const data = {
+                CarrierName: document.getElementById('edit-CarrierName').value,
+                VesselName: document.getElementById('edit-VesselName').value,
+                ContactEmail: document.getElementById('edit-ContactEmail').value
+            };
+            const res = await putData('/carriers/' + id, data);
+            if (res) {
+                closeModal('editModal');
+                loadCarriers();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCarriers();
+            setupFormHandler('add-carrier-form', '/carriers', loadCarriers);
+        });
+    </script>
+</body>
+</html>

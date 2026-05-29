@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clients - Shipping Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">ShipPro</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="clients.html" class="active">Clients</a></li>
+            <li><a href="shipments.html">Shipments</a></li>
+            <li><a href="cargo.html">Cargo</a></li>
+            <li><a href="invoices.html">Invoices</a></li>
+            <li><a href="payments.html">Payments</a></li>
+            <li><a href="carriers.html">Carriers</a></li>
+            <li><a href="tracking.html">Tracking</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <h1>Manage Clients</h1>
+        </header>
+
+        <section class="form-container">
+            <h3>Add New Client</h3>
+            <form id="add-client-form" class="mt-2">
+                <div class="d-flex gap-2">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="FullName">Full Name</label>
+                        <input type="text" id="FullName" name="FullName" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="Email">Email</label>
+                        <input type="email" id="Email" name="Email" class="form-control" required>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="Phone">Phone</label>
+                        <input type="text" id="Phone" name="Phone" class="form-control">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="Type">Type</label>
+                        <select id="Type" name="Type" class="form-control" required>
+                            <option value="Importer">Importer</option>
+                            <option value="Exporter">Exporter</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="Address">Address</label>
+                    <input type="text" id="Address" name="Address" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary">Add Client</button>
+            </form>
+        </section>
+
+        <section class="table-container">
+            <h3>Client List</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Type</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="clients-table-body">
+                    <!-- Data populated by JS -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Client</h3>
+                <button class="close-btn" onclick="closeModal('editModal')">&times;</button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id" name="id">
+                <div class="d-flex gap-2">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Full Name</label>
+                        <input type="text" id="edit-FullName" name="FullName" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Email</label>
+                        <input type="email" id="edit-Email" name="Email" class="form-control" required>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Phone</label>
+                        <input type="text" id="edit-Phone" name="Phone" class="form-control">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Type</label>
+                        <select id="edit-Type" name="Type" class="form-control" required>
+                            <option value="Importer">Importer</option>
+                            <option value="Exporter">Exporter</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <input type="text" id="edit-Address" name="Address" class="form-control">
+                </div>
+                <div class="mt-2">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-primary" style="background:var(--text-light)" onclick="closeModal('editModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        function openEditClient(item) {
+            document.getElementById('edit-id').value = item.ClientID;
+            document.getElementById('edit-FullName').value = item.FullName;
+            document.getElementById('edit-Email').value = item.Email;
+            document.getElementById('edit-Phone').value = item.Phone || '';
+            document.getElementById('edit-Type').value = item.Type;
+            document.getElementById('edit-Address').value = item.Address || '';
+            openModal('editModal');
+        }
+
+        document.getElementById('edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const data = {
+                FullName: document.getElementById('edit-FullName').value,
+                Email: document.getElementById('edit-Email').value,
+                Phone: document.getElementById('edit-Phone').value,
+                Type: document.getElementById('edit-Type').value,
+                Address: document.getElementById('edit-Address').value
+            };
+            const res = await putData('/clients/' + id, data);
+            if (res) {
+                closeModal('editModal');
+                loadClients();
+            }
+        });
+    </script>
+</body>
+</html>

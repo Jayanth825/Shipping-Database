@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Shipping Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            ShipPro
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Dashboard</a></li>
+            <li><a href="clients.html">Clients</a></li>
+            <li><a href="shipments.html">Shipments</a></li>
+            <li><a href="cargo.html">Cargo</a></li>
+            <li><a href="invoices.html">Invoices</a></li>
+            <li><a href="payments.html">Payments</a></li>
+            <li><a href="carriers.html">Carriers</a></li>
+            <li><a href="tracking.html">Tracking</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <h1>Dashboard</h1>
+        </header>
+
+        <section class="dashboard-cards">
+            <div class="card">
+                <h3>Total Shipments</h3>
+                <div class="value" id="total-shipments">-</div>
+            </div>
+            <div class="card">
+                <h3>Pending Shipments</h3>
+                <div class="value" id="pending-shipments">-</div>
+            </div>
+            <div class="card">
+                <h3>Total Clients</h3>
+                <div class="value" id="total-clients">-</div>
+            </div>
+            <div class="card">
+                <h3>Unpaid Invoices</h3>
+                <div class="value" id="unpaid-invoices">-</div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

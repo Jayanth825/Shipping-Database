@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargo - Shipping Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">ShipPro</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="clients.html">Clients</a></li>
+            <li><a href="shipments.html">Shipments</a></li>
+            <li><a href="cargo.html" class="active">Cargo</a></li>
+            <li><a href="invoices.html">Invoices</a></li>
+            <li><a href="payments.html">Payments</a></li>
+            <li><a href="carriers.html">Carriers</a></li>
+            <li><a href="tracking.html">Tracking</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <header>
+            <h1>Manage Cargo</h1>
+        </header>
+
+        <section class="form-container">
+            <h3>Add New Cargo</h3>
+            <form id="add-cargo-form" class="mt-2">
+                <div class="d-flex gap-2">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="ShipmentID">Shipment ID</label>
+                        <input type="number" id="ShipmentID" name="ShipmentID" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex: 2;">
+                        <label for="Description">Description</label>
+                        <input type="text" id="Description" name="Description" class="form-control" required>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="WeightKG">Weight (KG)</label>
+                        <input type="number" step="0.01" id="WeightKG" name="WeightKG" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="VolumeM3">Volume (M3)</label>
+                        <input type="number" step="0.01" id="VolumeM3" name="VolumeM3" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="Category">Category</label>
+                        <input type="text" id="Category" name="Category" class="form-control">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Cargo</button>
+            </form>
+        </section>
+
+        <section class="table-container">
+            <h3>Cargo List</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Shipment ID</th>
+                        <th>Description</th>
+                        <th>Weight (KG)</th>
+                        <th>Volume (M3)</th>
+                        <th>Category</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="cargo-table-body">
+                    <!-- Data populated by JS -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        async function loadCargo() {
+            const data = await fetchData('/cargo');
+            const tbody = document.getElementById('cargo-table-body');
+            if (!data || !tbody) return;
+            
+            tbody.innerHTML = '';
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.CargoID}</td>
+                    <td>${item.ShipmentID}</td>
+                    <td>${item.Description}</td>
+                    <td>${item.WeightKG}</td>
+                    <td>${item.VolumeM3}</td>
+                    <td>${item.Category || '-'}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-sm btn-edit" onclick='openEditCargo(${JSON.stringify(item).replace(/'/g, "&#39;")})'>Edit</button>
+                        <button class="btn btn-sm btn-delete" onclick="deleteData('/cargo/${item.CargoID}', loadCargo)">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCargo();
+            setupFormHandler('add-cargo-form', '/cargo', loadCargo);
+        });
+
+        function openEditCargo(item) {
+            document.getElementById('edit-id').value = item.CargoID;
+            document.getElementById('edit-ShipmentID').value = item.ShipmentID;
+            document.getElementById('edit-Description').value = item.Description;
+            document.getElementById('edit-WeightKG').value = item.WeightKG;
+            document.getElementById('edit-VolumeM3').value = item.VolumeM3;
+            document.getElementById('edit-Category').value = item.Category || '';
+            openModal('editModal');
+        }
+
+        document.getElementById('edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const data = {
+                ShipmentID: document.getElementById('edit-ShipmentID').value,
+                Description: document.getElementById('edit-Description').value,
+                WeightKG: document.getElementById('edit-WeightKG').value,
+                VolumeM3: document.getElementById('edit-VolumeM3').value,
+                Category: document.getElementById('edit-Category').value
+            };
+            const res = await putData('/cargo/' + id, data);
+            if (res) {
+                closeModal('editModal');
+                loadCargo();
+            }
+        });
+    </script>
+    
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Cargo</h3>
+                <button class="close-btn" onclick="closeModal('editModal')">&times;</button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id" name="id">
+                <div class="d-flex gap-2">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Shipment ID</label>
+                        <input type="number" id="edit-ShipmentID" name="ShipmentID" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex: 2;">
+                        <label>Description</label>
+                        <input type="text" id="edit-Description" name="Description" class="form-control" required>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Weight (KG)</label>
+                        <input type="number" step="0.01" id="edit-WeightKG" name="WeightKG" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Volume (M3)</label>
+                        <input type="number" step="0.01" id="edit-VolumeM3" name="VolumeM3" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Category</label>
+                        <input type="text" id="edit-Category" name="Category" class="form-control">
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-primary" style="background:var(--text-light)" onclick="closeModal('editModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
