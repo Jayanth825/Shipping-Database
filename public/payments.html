@@ -6,6 +6,27 @@
     <title>Payments - Shipping Management System</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabaseClient.js"></script>
+    <script>
+        (async () => {
+            const client = window.supabase || window.supabaseClient;
+            if (!client || !client.auth) {
+                console.warn('Supabase client not initialized, redirecting to login...');
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const { data: { session } } = await client.auth.getSession();
+                if (!session) {
+                    window.location.href = 'login.html';
+                }
+            } catch (e) {
+                console.error('Session check failed:', e);
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
 </head>
 <body>
     <nav class="sidebar">
@@ -19,6 +40,7 @@
             <li><a href="payments.html" class="active">Payments</a></li>
             <li><a href="carriers.html">Carriers</a></li>
             <li><a href="tracking.html">Tracking</a></li>
+            <li><a href="#" onclick="signOut(event)">Sign Out</a></li>
         </ul>
     </nav>
 
@@ -32,22 +54,22 @@
             <form id="add-payment-form" class="mt-2">
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
-                        <label for="InvoiceID">Invoice ID</label>
-                        <input type="number" id="InvoiceID" name="InvoiceID" class="form-control" required>
+                        <label for="invoice_id">Invoice ID</label>
+                        <input type="number" id="invoice_id" name="invoice_id" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
-                        <label for="AmountPaid">Amount Paid</label>
-                        <input type="number" step="0.01" id="AmountPaid" name="AmountPaid" class="form-control" required>
+                        <label for="amount_paid">Amount Paid</label>
+                        <input type="number" step="0.01" id="amount_paid" name="amount_paid" class="form-control" required>
                     </div>
                 </div>
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
-                        <label for="PaymentDate">Payment Date</label>
-                        <input type="date" id="PaymentDate" name="PaymentDate" class="form-control" required>
+                        <label for="payment_date">Payment Date</label>
+                        <input type="date" id="payment_date" name="payment_date" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
-                        <label for="Method">Payment Method</label>
-                        <select id="Method" name="Method" class="form-control" required>
+                        <label for="method">Payment Method</label>
+                        <select id="method" name="method" class="form-control" required>
                             <option value="Bank Transfer">Bank Transfer</option>
                             <option value="Cash">Cash</option>
                             <option value="Card">Card</option>
@@ -89,14 +111,14 @@
             data.forEach(item => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${item.PaymentID}</td>
-                    <td>${item.InvoiceID}</td>
-                    <td>${item.AmountPaid}</td>
-                    <td>${formatDate(item.PaymentDate)}</td>
-                    <td><span class="badge">${item.Method}</span></td>
+                    <td>${item.payment_id}</td>
+                    <td>${item.invoice_id}</td>
+                    <td>${item.amount_paid}</td>
+                    <td>${formatDate(item.payment_date)}</td>
+                    <td><span class="badge">${item.method}</span></td>
                     <td class="action-buttons">
                         <button class="btn btn-sm btn-edit" onclick='openEditPayment(${JSON.stringify(item).replace(/'/g, "&#39;")})'>Edit</button>
-                        <button class="btn btn-sm btn-delete" onclick="deleteData('/payments/${item.PaymentID}', loadPayments)">Delete</button>
+                        <button class="btn btn-sm btn-delete" onclick="deleteData('/payments/${item.payment_id}', loadPayments)">Delete</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -109,11 +131,11 @@
         });
 
         function openEditPayment(item) {
-            document.getElementById('edit-id').value = item.PaymentID;
-            document.getElementById('edit-InvoiceID').value = item.InvoiceID;
-            document.getElementById('edit-AmountPaid').value = item.AmountPaid;
-            document.getElementById('edit-PaymentDate').value = item.PaymentDate ? item.PaymentDate.substring(0, 10) : '';
-            document.getElementById('edit-Method').value = item.Method;
+            document.getElementById('edit-id').value = item.payment_id;
+            document.getElementById('edit-invoice_id').value = item.invoice_id;
+            document.getElementById('edit-amount_paid').value = item.amount_paid;
+            document.getElementById('edit-payment_date').value = item.payment_date ? item.payment_date.substring(0, 10) : '';
+            document.getElementById('edit-method').value = item.method;
             openModal('editModal');
         }
 
@@ -121,10 +143,10 @@
             e.preventDefault();
             const id = document.getElementById('edit-id').value;
             const data = {
-                InvoiceID: document.getElementById('edit-InvoiceID').value,
-                AmountPaid: document.getElementById('edit-AmountPaid').value,
-                PaymentDate: document.getElementById('edit-PaymentDate').value,
-                Method: document.getElementById('edit-Method').value
+                invoice_id: document.getElementById('edit-invoice_id').value,
+                amount_paid: document.getElementById('edit-amount_paid').value,
+                payment_date: document.getElementById('edit-payment_date').value,
+                method: document.getElementById('edit-method').value
             };
             const res = await putData('/payments/' + id, data);
             if (res) {
@@ -146,21 +168,21 @@
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
                         <label>Invoice ID</label>
-                        <input type="number" id="edit-InvoiceID" name="InvoiceID" class="form-control" required>
+                        <input type="number" id="edit-invoice_id" name="invoice_id" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
                         <label>Amount Paid</label>
-                        <input type="number" step="0.01" id="edit-AmountPaid" name="AmountPaid" class="form-control" required>
+                        <input type="number" step="0.01" id="edit-amount_paid" name="amount_paid" class="form-control" required>
                     </div>
                 </div>
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
                         <label>Payment Date</label>
-                        <input type="date" id="edit-PaymentDate" name="PaymentDate" class="form-control" required>
+                        <input type="date" id="edit-payment_date" name="payment_date" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
                         <label>Payment Method</label>
-                        <select id="edit-Method" name="Method" class="form-control" required>
+                        <select id="edit-method" name="method" class="form-control" required>
                             <option value="Bank Transfer">Bank Transfer</option>
                             <option value="Cash">Cash</option>
                             <option value="Card">Card</option>

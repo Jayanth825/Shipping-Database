@@ -6,6 +6,27 @@
     <title>Cargo - Shipping Management System</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabaseClient.js"></script>
+    <script>
+        (async () => {
+            const client = window.supabase || window.supabaseClient;
+            if (!client || !client.auth) {
+                console.warn('Supabase client not initialized, redirecting to login...');
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const { data: { session } } = await client.auth.getSession();
+                if (!session) {
+                    window.location.href = 'login.html';
+                }
+            } catch (e) {
+                console.error('Session check failed:', e);
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
 </head>
 <body>
     <nav class="sidebar">
@@ -19,6 +40,7 @@
             <li><a href="payments.html">Payments</a></li>
             <li><a href="carriers.html">Carriers</a></li>
             <li><a href="tracking.html">Tracking</a></li>
+            <li><a href="#" onclick="signOut(event)">Sign Out</a></li>
         </ul>
     </nav>
 
@@ -32,26 +54,26 @@
             <form id="add-cargo-form" class="mt-2">
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
-                        <label for="ShipmentID">Shipment ID</label>
-                        <input type="number" id="ShipmentID" name="ShipmentID" class="form-control" required>
+                        <label for="shipment_id">Shipment ID</label>
+                        <input type="number" id="shipment_id" name="shipment_id" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 2;">
-                        <label for="Description">Description</label>
-                        <input type="text" id="Description" name="Description" class="form-control" required>
+                        <label for="description">Description</label>
+                        <input type="text" id="description" name="description" class="form-control" required>
                     </div>
                 </div>
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
-                        <label for="WeightKG">Weight (KG)</label>
-                        <input type="number" step="0.01" id="WeightKG" name="WeightKG" class="form-control" required>
+                        <label for="weight_kg">Weight (KG)</label>
+                        <input type="number" step="0.01" id="weight_kg" name="weight_kg" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
-                        <label for="VolumeM3">Volume (M3)</label>
-                        <input type="number" step="0.01" id="VolumeM3" name="VolumeM3" class="form-control" required>
+                        <label for="volume_m3">Volume (M3)</label>
+                        <input type="number" step="0.01" id="volume_m3" name="volume_m3" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
-                        <label for="Category">Category</label>
-                        <input type="text" id="Category" name="Category" class="form-control">
+                        <label for="category">Category</label>
+                        <input type="text" id="category" name="category" class="form-control">
                     </div>
                 </div>
                 <button type="submit" class="btn btn-primary">Add Cargo</button>
@@ -90,15 +112,15 @@
             data.forEach(item => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${item.CargoID}</td>
-                    <td>${item.ShipmentID}</td>
-                    <td>${item.Description}</td>
-                    <td>${item.WeightKG}</td>
-                    <td>${item.VolumeM3}</td>
-                    <td>${item.Category || '-'}</td>
+                    <td>${item.cargo_id}</td>
+                    <td>${item.shipment_id}</td>
+                    <td>${item.description}</td>
+                    <td>${item.weight_kg}</td>
+                    <td>${item.volume_m3}</td>
+                    <td>${item.category || '-'}</td>
                     <td class="action-buttons">
                         <button class="btn btn-sm btn-edit" onclick='openEditCargo(${JSON.stringify(item).replace(/'/g, "&#39;")})'>Edit</button>
-                        <button class="btn btn-sm btn-delete" onclick="deleteData('/cargo/${item.CargoID}', loadCargo)">Delete</button>
+                        <button class="btn btn-sm btn-delete" onclick="deleteData('/cargo/${item.cargo_id}', loadCargo)">Delete</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -111,12 +133,12 @@
         });
 
         function openEditCargo(item) {
-            document.getElementById('edit-id').value = item.CargoID;
-            document.getElementById('edit-ShipmentID').value = item.ShipmentID;
-            document.getElementById('edit-Description').value = item.Description;
-            document.getElementById('edit-WeightKG').value = item.WeightKG;
-            document.getElementById('edit-VolumeM3').value = item.VolumeM3;
-            document.getElementById('edit-Category').value = item.Category || '';
+            document.getElementById('edit-id').value = item.cargo_id;
+            document.getElementById('edit-shipment_id').value = item.shipment_id;
+            document.getElementById('edit-description').value = item.description;
+            document.getElementById('edit-weight_kg').value = item.weight_kg;
+            document.getElementById('edit-volume_m3').value = item.volume_m3;
+            document.getElementById('edit-category').value = item.category || '';
             openModal('editModal');
         }
 
@@ -124,11 +146,11 @@
             e.preventDefault();
             const id = document.getElementById('edit-id').value;
             const data = {
-                ShipmentID: document.getElementById('edit-ShipmentID').value,
-                Description: document.getElementById('edit-Description').value,
-                WeightKG: document.getElementById('edit-WeightKG').value,
-                VolumeM3: document.getElementById('edit-VolumeM3').value,
-                Category: document.getElementById('edit-Category').value
+                shipment_id: document.getElementById('edit-shipment_id').value,
+                description: document.getElementById('edit-description').value,
+                weight_kg: document.getElementById('edit-weight_kg').value,
+                volume_m3: document.getElementById('edit-volume_m3').value,
+                category: document.getElementById('edit-category').value
             };
             const res = await putData('/cargo/' + id, data);
             if (res) {
@@ -150,25 +172,25 @@
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
                         <label>Shipment ID</label>
-                        <input type="number" id="edit-ShipmentID" name="ShipmentID" class="form-control" required>
+                        <input type="number" id="edit-shipment_id" name="shipment_id" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 2;">
                         <label>Description</label>
-                        <input type="text" id="edit-Description" name="Description" class="form-control" required>
+                        <input type="text" id="edit-description" name="description" class="form-control" required>
                     </div>
                 </div>
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
                         <label>Weight (KG)</label>
-                        <input type="number" step="0.01" id="edit-WeightKG" name="WeightKG" class="form-control" required>
+                        <input type="number" step="0.01" id="edit-weight_kg" name="weight_kg" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
                         <label>Volume (M3)</label>
-                        <input type="number" step="0.01" id="edit-VolumeM3" name="VolumeM3" class="form-control" required>
+                        <input type="number" step="0.01" id="edit-volume_m3" name="volume_m3" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
                         <label>Category</label>
-                        <input type="text" id="edit-Category" name="Category" class="form-control">
+                        <input type="text" id="edit-category" name="category" class="form-control">
                     </div>
                 </div>
                 <div class="mt-2">

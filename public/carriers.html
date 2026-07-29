@@ -6,6 +6,27 @@
     <title>Carriers - Shipping Management System</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabaseClient.js"></script>
+    <script>
+        (async () => {
+            const client = window.supabase || window.supabaseClient;
+            if (!client || !client.auth) {
+                console.warn('Supabase client not initialized, redirecting to login...');
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const { data: { session } } = await client.auth.getSession();
+                if (!session) {
+                    window.location.href = 'login.html';
+                }
+            } catch (e) {
+                console.error('Session check failed:', e);
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
 </head>
 <body>
     <nav class="sidebar">
@@ -19,6 +40,7 @@
             <li><a href="payments.html">Payments</a></li>
             <li><a href="carriers.html" class="active">Carriers</a></li>
             <li><a href="tracking.html">Tracking</a></li>
+            <li><a href="#" onclick="signOut(event)">Sign Out</a></li>
         </ul>
     </nav>
 
@@ -32,17 +54,17 @@
             <form id="add-carrier-form" class="mt-2">
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
-                        <label for="CarrierName">Carrier Name</label>
-                        <input type="text" id="CarrierName" name="CarrierName" class="form-control" required>
+                        <label for="carrier_name">Carrier Name</label>
+                        <input type="text" id="carrier_name" name="carrier_name" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
-                        <label for="VesselName">Vessel Name</label>
-                        <input type="text" id="VesselName" name="VesselName" class="form-control">
+                        <label for="vessel_name">Vessel Name</label>
+                        <input type="text" id="vessel_name" name="vessel_name" class="form-control">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="ContactEmail">Contact Email</label>
-                    <input type="email" id="ContactEmail" name="ContactEmail" class="form-control">
+                    <label for="contact_email">Contact Email</label>
+                    <input type="email" id="contact_email" name="contact_email" class="form-control">
                 </div>
                 <button type="submit" class="btn btn-primary">Add Carrier</button>
             </form>
@@ -78,15 +100,15 @@
                 <input type="hidden" id="edit-id" name="id">
                 <div class="form-group">
                     <label>Carrier Name</label>
-                    <input type="text" id="edit-CarrierName" name="CarrierName" class="form-control" required>
+                    <input type="text" id="edit-carrier_name" name="carrier_name" class="form-control" required>
                 </div>
                 <div class="form-group">
                     <label>Vessel Name</label>
-                    <input type="text" id="edit-VesselName" name="VesselName" class="form-control">
+                    <input type="text" id="edit-vessel_name" name="vessel_name" class="form-control">
                 </div>
                 <div class="form-group">
                     <label>Contact Email</label>
-                    <input type="email" id="edit-ContactEmail" name="ContactEmail" class="form-control">
+                    <input type="email" id="edit-contact_email" name="contact_email" class="form-control">
                 </div>
                 <div class="mt-2">
                     <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -107,13 +129,13 @@
             data.forEach(item => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${item.CarrierID}</td>
-                    <td>${item.CarrierName}</td>
-                    <td>${item.VesselName || '-'}</td>
-                    <td>${item.ContactEmail || '-'}</td>
+                    <td>${item.carrier_id}</td>
+                    <td>${item.carrier_name}</td>
+                    <td>${item.vessel_name || '-'}</td>
+                    <td>${item.contact_email || '-'}</td>
                     <td class="action-buttons">
                         <button class="btn btn-sm btn-edit" onclick='openEditCarrier(${JSON.stringify(item).replace(/'/g, "&#39;")})'>Edit</button>
-                        <button class="btn btn-sm btn-delete" onclick="deleteData('/carriers/${item.CarrierID}', loadCarriers)">Delete</button>
+                        <button class="btn btn-sm btn-delete" onclick="deleteData('/carriers/${item.carrier_id}', loadCarriers)">Delete</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -121,10 +143,10 @@
         }
 
         function openEditCarrier(item) {
-            document.getElementById('edit-id').value = item.CarrierID;
-            document.getElementById('edit-CarrierName').value = item.CarrierName;
-            document.getElementById('edit-VesselName').value = item.VesselName || '';
-            document.getElementById('edit-ContactEmail').value = item.ContactEmail || '';
+            document.getElementById('edit-id').value = item.carrier_id;
+            document.getElementById('edit-carrier_name').value = item.carrier_name;
+            document.getElementById('edit-vessel_name').value = item.vessel_name || '';
+            document.getElementById('edit-contact_email').value = item.contact_email || '';
             openModal('editModal');
         }
 
@@ -132,9 +154,9 @@
             e.preventDefault();
             const id = document.getElementById('edit-id').value;
             const data = {
-                CarrierName: document.getElementById('edit-CarrierName').value,
-                VesselName: document.getElementById('edit-VesselName').value,
-                ContactEmail: document.getElementById('edit-ContactEmail').value
+                carrier_name: document.getElementById('edit-carrier_name').value,
+                vessel_name: document.getElementById('edit-vessel_name').value,
+                contact_email: document.getElementById('edit-contact_email').value
             };
             const res = await putData('/carriers/' + id, data);
             if (res) {

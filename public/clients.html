@@ -6,6 +6,27 @@
     <title>Clients - Shipping Management System</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabaseClient.js"></script>
+    <script>
+        (async () => {
+            const client = window.supabase || window.supabaseClient;
+            if (!client || !client.auth) {
+                console.warn('Supabase client not initialized, redirecting to login...');
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const { data: { session } } = await client.auth.getSession();
+                if (!session) {
+                    window.location.href = 'login.html';
+                }
+            } catch (e) {
+                console.error('Session check failed:', e);
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
 </head>
 <body>
     <nav class="sidebar">
@@ -19,6 +40,7 @@
             <li><a href="payments.html">Payments</a></li>
             <li><a href="carriers.html">Carriers</a></li>
             <li><a href="tracking.html">Tracking</a></li>
+            <li><a href="#" onclick="signOut(event)">Sign Out</a></li>
         </ul>
     </nav>
 
@@ -32,30 +54,30 @@
             <form id="add-client-form" class="mt-2">
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
-                        <label for="FullName">Full Name</label>
-                        <input type="text" id="FullName" name="FullName" class="form-control" required>
+                        <label for="full_name">Full Name</label>
+                        <input type="text" id="full_name" name="full_name" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
-                        <label for="Email">Email</label>
-                        <input type="email" id="Email" name="Email" class="form-control" required>
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" class="form-control" required>
                     </div>
                 </div>
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
-                        <label for="Phone">Phone</label>
-                        <input type="text" id="Phone" name="Phone" class="form-control">
+                        <label for="phone">Phone</label>
+                        <input type="text" id="phone" name="phone" class="form-control">
                     </div>
                     <div class="form-group" style="flex: 1;">
-                        <label for="Type">Type</label>
-                        <select id="Type" name="Type" class="form-control" required>
+                        <label for="client_type">Type</label>
+                        <select id="client_type" name="client_type" class="form-control" required>
                             <option value="Importer">Importer</option>
                             <option value="Exporter">Exporter</option>
                         </select>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="Address">Address</label>
-                    <input type="text" id="Address" name="Address" class="form-control">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" name="address" class="form-control">
                 </div>
                 <button type="submit" class="btn btn-primary">Add Client</button>
             </form>
@@ -93,21 +115,21 @@
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
                         <label>Full Name</label>
-                        <input type="text" id="edit-FullName" name="FullName" class="form-control" required>
+                        <input type="text" id="edit-full_name" name="full_name" class="form-control" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
                         <label>Email</label>
-                        <input type="email" id="edit-Email" name="Email" class="form-control" required>
+                        <input type="email" id="edit-email" name="email" class="form-control" required>
                     </div>
                 </div>
                 <div class="d-flex gap-2">
                     <div class="form-group" style="flex: 1;">
                         <label>Phone</label>
-                        <input type="text" id="edit-Phone" name="Phone" class="form-control">
+                        <input type="text" id="edit-phone" name="phone" class="form-control">
                     </div>
                     <div class="form-group" style="flex: 1;">
                         <label>Type</label>
-                        <select id="edit-Type" name="Type" class="form-control" required>
+                        <select id="edit-client_type" name="client_type" class="form-control" required>
                             <option value="Importer">Importer</option>
                             <option value="Exporter">Exporter</option>
                         </select>
@@ -115,7 +137,7 @@
                 </div>
                 <div class="form-group">
                     <label>Address</label>
-                    <input type="text" id="edit-Address" name="Address" class="form-control">
+                    <input type="text" id="edit-address" name="address" class="form-control">
                 </div>
                 <div class="mt-2">
                     <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -128,12 +150,12 @@
     <script src="js/app.js"></script>
     <script>
         function openEditClient(item) {
-            document.getElementById('edit-id').value = item.ClientID;
-            document.getElementById('edit-FullName').value = item.FullName;
-            document.getElementById('edit-Email').value = item.Email;
-            document.getElementById('edit-Phone').value = item.Phone || '';
-            document.getElementById('edit-Type').value = item.Type;
-            document.getElementById('edit-Address').value = item.Address || '';
+            document.getElementById('edit-id').value = item.client_id;
+            document.getElementById('edit-full_name').value = item.full_name;
+            document.getElementById('edit-email').value = item.email;
+            document.getElementById('edit-phone').value = item.phone || '';
+            document.getElementById('edit-client_type').value = item.client_type;
+            document.getElementById('edit-address').value = item.address || '';
             openModal('editModal');
         }
 
@@ -141,11 +163,11 @@
             e.preventDefault();
             const id = document.getElementById('edit-id').value;
             const data = {
-                FullName: document.getElementById('edit-FullName').value,
-                Email: document.getElementById('edit-Email').value,
-                Phone: document.getElementById('edit-Phone').value,
-                Type: document.getElementById('edit-Type').value,
-                Address: document.getElementById('edit-Address').value
+                full_name: document.getElementById('edit-full_name').value,
+                email: document.getElementById('edit-email').value,
+                phone: document.getElementById('edit-phone').value,
+                client_type: document.getElementById('edit-client_type').value,
+                address: document.getElementById('edit-address').value
             };
             const res = await putData('/clients/' + id, data);
             if (res) {

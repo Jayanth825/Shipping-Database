@@ -6,6 +6,27 @@
     <title>Dashboard - Shipping Management System</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabaseClient.js"></script>
+    <script>
+        (async () => {
+            const client = window.supabase || window.supabaseClient;
+            if (!client || !client.auth) {
+                console.warn('Supabase client not initialized, redirecting to login...');
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const { data: { session } } = await client.auth.getSession();
+                if (!session) {
+                    window.location.href = 'login.html';
+                }
+            } catch (e) {
+                console.error('Session check failed:', e);
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
 </head>
 <body>
     <nav class="sidebar">
@@ -21,6 +42,7 @@
             <li><a href="payments.html">Payments</a></li>
             <li><a href="carriers.html">Carriers</a></li>
             <li><a href="tracking.html">Tracking</a></li>
+            <li><a href="#" onclick="signOut(event)">Sign Out</a></li>
         </ul>
     </nav>
 
